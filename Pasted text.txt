@@ -1,0 +1,588 @@
+import React, { useMemo, useState } from "react";
+
+const categories = [
+  { name: "All", icon: "⚡" },
+  { name: "UPS", icon: "🔌" },
+  { name: "Battery", icon: "🔋" },
+  { name: "Solar Storage", icon: "☀" },
+  { name: "Lithium Battery", icon: "♻" },
+  { name: "Accessories", icon: "🧰" },
+];
+
+const translations = {
+  en: {
+    storeSub: "Power Supply Store",
+    heroBadge: "UPS • Battery • Solar Storage",
+    heroTitle: "Reliable Power Backup Products for Home and Business",
+    heroText: "Shop UPS power supply, lead acid battery, lithium battery, and solar storage solutions with local support in Phnom Penh.",
+    shopProducts: "Shop Products",
+    products: "Products",
+    ready: "Ready",
+    stockAvailable: "Stock Available",
+    local: "Local",
+    supportService: "Support Service",
+    featured: "Featured Product",
+    featuredText: "Strong backup protection for business, server room, factory, and important electrical equipment.",
+    specialPrice: "Special Price",
+    search: "Search product or model...",
+    shopTitle: "Shop Products",
+    shopSubtitle: "Choose product and contact us to order.",
+    items: "items",
+    buy: "Buy",
+    back: "Back",
+    productBenefits: "Product Benefits",
+    price: "Price",
+    product: "Product",
+    model: "Model",
+    category: "Category",
+    stock: "Stock",
+    noProduct: "No products found. Try another search or category.",
+    askPrice: "Ask Price",
+    language: "Khmer",
+    readyStock: "Ready Stock",
+    contactUs: "Contact Us",
+  },
+  kh: {
+    storeSub: "ហាងលក់ UPS និងអាគុយ",
+    heroBadge: "UPS • អាគុយ • ប្រព័ន្ធសូឡាស្តុកថាមពល",
+    heroTitle: "ផលិតផលផ្គត់ផ្គង់ថាមពលបម្រុង សម្រាប់គេហដ្ឋាន និងអាជីវកម្ម",
+    heroText: "លក់ UPS អាគុយ អាគុយលីចូម និងប្រព័ន្ធសូឡាស្តុកថាមពល មានការគាំទ្រក្នុងរាជធានីភ្នំពេញ។",
+    shopProducts: "មើលផលិតផល",
+    products: "ផលិតផល",
+    ready: "មានស្តុក",
+    stockAvailable: "មានស្តុកស្រាប់",
+    local: "ក្នុងស្រុក",
+    supportService: "សេវាគាំទ្រ",
+    featured: "ផលិតផលណែនាំ",
+    featuredText: "ការពារឧបករណ៍សំខាន់ៗ សម្រាប់អាជីវកម្ម បន្ទប់ Server រោងចក្រ និងឧបករណ៍អគ្គិសនី។",
+    specialPrice: "តម្លៃពិសេស",
+    search: "ស្វែងរកផលិតផល ឬម៉ូដែល...",
+    shopTitle: "ផលិតផល",
+    shopSubtitle: "ជ្រើសរើសផលិតផល រួចទាក់ទងមកយើងខ្ញុំដើម្បីបញ្ជាទិញ។",
+    items: "មុខទំនិញ",
+    buy: "ទិញ",
+    back: "ត្រឡប់ក្រោយ",
+    productBenefits: "អត្ថប្រយោជន៍ផលិតផល",
+    price: "តម្លៃ",
+    product: "ផលិតផល",
+    model: "ម៉ូដែល",
+    category: "ប្រភេទ",
+    stock: "ស្តុក",
+    noProduct: "រកមិនឃើញផលិតផលទេ។ សូមស្វែងរក ឬជ្រើសរើសប្រភេទផ្សេង។",
+    askPrice: "សួរតម្លៃ",
+    language: "English",
+    readyStock: "មានស្តុក",
+    contactUs: "ទាក់ទងសួរតម្លៃ",
+  },
+};
+
+const categoryKh = {
+  All: "ទាំងអស់",
+  UPS: "UPS",
+  Battery: "អាគុយ",
+  "Solar Storage": "ស្តុកសូឡា",
+  "Lithium Battery": "អាគុយលីចូម",
+  Accessories: "គ្រឿងបន្លាស់",
+};
+
+const products = [
+  {
+    name: "Online UPS 1KVA",
+    model: "1KVA",
+    category: "UPS",
+    description: "For computer, router, CCTV, POS system, and small office equipment.",
+    descriptionKh: "សម្រាប់កុំព្យូទ័រ Router កាមេរ៉ា CCTV ប្រព័ន្ធ POS និងឧបករណ៍ការិយាល័យតូចៗ។",
+    price: 145,
+    oldPrice: 165,
+    stock: "Ready Stock",
+    tag: "Best for Home",
+    imageType: "ups-small",
+    benefits: ["Protects equipment from power cuts", "Stable voltage output", "Good for home and small office use"],
+    benefitsKh: ["ការពារឧបករណ៍ពេលដាច់ភ្លើង", "ផ្ដល់វ៉ុលចេញមានស្ថេរភាព", "សាកសមសម្រាប់ផ្ទះ និងការិយាល័យតូច"],
+  },
+  {
+    name: "Online UPS 2KVA",
+    model: "2KVA",
+    category: "UPS",
+    description: "Stable backup power for office equipment and network devices.",
+    descriptionKh: "ផ្តល់ថាមពលបម្រុងមានស្ថេរភាពសម្រាប់ឧបករណ៍ការិយាល័យ និងឧបករណ៍បណ្តាញ។",
+    price: 235,
+    oldPrice: 260,
+    stock: "Ready Stock",
+    tag: "Office Use",
+    imageType: "ups-medium",
+    benefits: ["Backup power for office devices", "Helps protect POS and network systems", "Reliable online UPS performance"],
+    benefitsKh: ["ថាមពលបម្រុងសម្រាប់ឧបករណ៍ការិយាល័យ", "ជួយការពារ POS និងប្រព័ន្ធបណ្តាញ", "ដំណើរការ Online UPS មានទំនុកចិត្ត"],
+  },
+  {
+    name: "Online UPS 3KVA Long Backup",
+    model: "3C3KL",
+    category: "UPS",
+    description: "Long backup model, supports external battery for longer runtime.",
+    descriptionKh: "ម៉ូដែលបម្រុងបានយូរ គាំទ្រអាគុយខាងក្រៅសម្រាប់ពេលប្រើប្រាស់បានយូរជាងមុន។",
+    price: 245,
+    oldPrice: 285,
+    stock: "Ready Stock",
+    tag: "Long Backup",
+    imageType: "ups-tower",
+    benefits: ["Supports external battery", "Longer backup runtime", "Good for important equipment"],
+    benefitsKh: ["គាំទ្រអាគុយខាងក្រៅ", "បម្រុងភ្លើងបានយូរ", "សាកសមសម្រាប់ឧបករណ៍សំខាន់ៗ"],
+  },
+  {
+    name: "Online UPS 10KVA",
+    model: "10KVA",
+    category: "UPS",
+    description: "High capacity UPS for factory, business, server room, and equipment protection.",
+    descriptionKh: "UPS កម្លាំងខ្ពស់សម្រាប់រោងចក្រ អាជីវកម្ម បន្ទប់ Server និងការពារឧបករណ៍។",
+    price: 680,
+    oldPrice: 750,
+    stock: "Ready Stock",
+    tag: "Business",
+    imageType: "ups-large",
+    benefits: ["High capacity for business use", "Suitable for server room and factory equipment", "Strong protection for unstable electricity"],
+    benefitsKh: ["កម្លាំងខ្ពស់សម្រាប់អាជីវកម្ម", "សាកសមសម្រាប់បន្ទប់ Server និងឧបករណ៍រោងចក្រ", "ការពារបានល្អពេលអគ្គិសនីមិនស្ថេរភាព"],
+  },
+  {
+    name: "Online UPS 20KL",
+    model: "20KL",
+    category: "UPS",
+    description: "Large power backup solution, external 192V battery required.",
+    descriptionKh: "ដំណោះស្រាយថាមពលបម្រុងកម្លាំងធំ ត្រូវការភ្ជាប់អាគុយខាងក្រៅ 192V។",
+    price: 1100,
+    oldPrice: 1250,
+    stock: "Ready Stock",
+    tag: "Factory",
+    imageType: "ups-industrial",
+    benefits: ["Large power backup solution", "Supports external 192V battery", "Suitable for factory and heavy equipment"],
+    benefitsKh: ["ដំណោះស្រាយថាមពលបម្រុងកម្លាំងធំ", "គាំទ្រអាគុយខាងក្រៅ 192V", "សាកសមសម្រាប់រោងចក្រ និងឧបករណ៍ធំៗ"],
+  },
+  {
+    name: "Lead Acid Battery 65Ah",
+    model: "65Ah",
+    category: "Battery",
+    description: "AGM battery for UPS backup, solar backup, and electrical systems.",
+    descriptionKh: "អាគុយ AGM សម្រាប់ UPS ប្រព័ន្ធសូឡាបម្រុង និងប្រព័ន្ធអគ្គិសនី។",
+    price: 95,
+    oldPrice: 110,
+    stock: "Ready Stock",
+    tag: "Battery",
+    imageType: "battery-65",
+    benefits: ["AGM lead acid battery", "Good for UPS backup systems", "Stable backup power storage"],
+    benefitsKh: ["អាគុយ AGM Lead Acid", "សាកសមសម្រាប់ប្រព័ន្ធ UPS", "រក្សាទុកថាមពលបម្រុងមានស្ថេរភាព"],
+  },
+  {
+    name: "Lead Acid Battery 100Ah",
+    model: "100Ah",
+    category: "Battery",
+    description: "High capacity battery for backup power and solar storage systems.",
+    descriptionKh: "អាគុយកម្លាំងខ្ពស់សម្រាប់ថាមពលបម្រុង និងប្រព័ន្ធស្តុកថាមពលសូឡា។",
+    price: 110,
+    oldPrice: 130,
+    stock: "Ready Stock",
+    tag: "High Capacity",
+    imageType: "battery-100",
+    benefits: ["Higher capacity backup battery", "Good for UPS and solar systems", "Longer backup time than smaller battery"],
+    benefitsKh: ["អាគុយបម្រុងកម្លាំងខ្ពស់", "សាកសមសម្រាប់ UPS និងប្រព័ន្ធសូឡា", "ប្រើបានយូរជាងអាគុយតូច"],
+  },
+  {
+    name: "Home Solar Storage System",
+    model: "Custom",
+    category: "Solar Storage",
+    description: "Home energy storage solution with installation and setup support.",
+    descriptionKh: "ដំណោះស្រាយស្តុកថាមពលសម្រាប់ផ្ទះ មានសេវាតម្លើង និងរៀបចំប្រព័ន្ធ។",
+    price: 0,
+    oldPrice: null,
+    stock: "Contact Us",
+    tag: "Custom Setup",
+    imageType: "solar-storage",
+    benefits: ["Custom home energy storage setup", "Helps reduce power cut problems", "Installation and setup support available"],
+    benefitsKh: ["រៀបចំប្រព័ន្ធស្តុកថាមពលតាមតម្រូវការ", "ជួយកាត់បន្ថយបញ្ហាដាច់ភ្លើង", "មានសេវាតម្លើង និងរៀបចំប្រព័ន្ធ"],
+  },
+];
+
+function formatPrice(price, lang = "en") {
+  if (price === 0) return translations[lang].askPrice;
+  return `$${Number(price).toFixed(0)}`;
+}
+
+function productDescription(product, lang) {
+  return lang === "kh" ? product.descriptionKh : product.description;
+}
+
+function productBenefits(product, lang) {
+  return lang === "kh" ? product.benefitsKh : product.benefits;
+}
+
+function categoryLabel(name, lang) {
+  return lang === "kh" ? categoryKh[name] || name : name;
+}
+
+function stockLabel(product, lang) {
+  return product.stock === "Contact Us" ? translations[lang].contactUs : translations[lang].readyStock;
+}
+
+function filterProducts(productList, selectedCategory, searchText) {
+  const cleanSearch = searchText.trim().toLowerCase();
+  return productList.filter((product) => {
+    const matchesCategory = selectedCategory === "All" || product.category === selectedCategory;
+    const searchableText = `${product.name} ${product.model} ${product.category}`.toLowerCase();
+    const matchesSearch = cleanSearch === "" || searchableText.includes(cleanSearch);
+    return matchesCategory && matchesSearch;
+  });
+}
+
+function createTelegramOrderUrl(product, lang = "en") {
+  const message = `ការបញ្ជាទិញ / Order Request
+━━━━━━━━━━━━━━
+ផលិតផល / Product: ${product.name}
+ម៉ូដែល / Model: ${product.model}
+តម្លៃ / Price: ${formatPrice(product.price, lang)}
+━━━━━━━━━━━━━━
+សួស្តី! ខ្ញុំចង់ទិញផលិតផលនេះ។ តើមានស្តុកទេ?
+Hello! I am interested in purchasing this product. Is it currently in stock?`;
+  return `https://t.me/rosaliedl?text=${encodeURIComponent(message)}`;
+}
+
+function Button({ children, className = "", variant = "solid", ...props }) {
+  const baseClass = "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition active:scale-[0.98]";
+  const variantClass =
+    variant === "outline"
+      ? "border border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-50"
+      : "bg-emerald-600 text-white shadow-sm hover:bg-emerald-700";
+  return (
+    <button className={`${baseClass} ${variantClass} ${className}`} {...props}>
+      {children}
+    </button>
+  );
+}
+
+function TelegramBuyButton({ product, lang = "en", children = "Buy", className = "" }) {
+  return (
+    <a
+      href={createTelegramOrderUrl(product, lang)}
+      target="_blank"
+      rel="noreferrer"
+      className={`inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98] ${className}`}
+    >
+      {children}
+    </a>
+  );
+}
+
+function ProductArt({ type, name }) {
+  const isBattery = type.startsWith("battery");
+  const isSolar = type === "solar-storage";
+
+  if (isSolar) {
+    return (
+      <div className="relative flex h-full w-full items-center justify-center">
+        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-blue-900 p-3 shadow-xl ring-4 ring-zinc-200">
+          {[1, 2, 3, 4].map((item) => (
+            <div key={item} className="h-12 w-16 rounded-lg bg-blue-500/80 ring-1 ring-white/40" />
+          ))}
+        </div>
+        <div className="absolute right-8 top-6 flex h-12 w-12 items-center justify-center rounded-full bg-yellow-300 text-xl shadow-md">☀</div>
+      </div>
+    );
+  }
+
+  if (isBattery) {
+    return (
+      <div className="relative flex h-full w-full items-center justify-center">
+        <div className="h-24 w-36 rounded-2xl bg-zinc-900 p-3 shadow-xl ring-4 ring-zinc-200">
+          <div className="mb-3 flex justify-between">
+            <span className="h-3 w-6 rounded bg-red-500" />
+            <span className="h-3 w-6 rounded bg-zinc-500" />
+          </div>
+          <div className="rounded-xl bg-emerald-600 px-3 py-2 text-center text-lg font-black text-white">
+            {type === "battery-100" ? "100Ah" : "65Ah"}
+          </div>
+          <p className="mt-2 text-center text-[10px] font-bold text-zinc-300">AGM BATTERY</p>
+        </div>
+      </div>
+    );
+  }
+
+  const label = name.includes("20") ? "20KL" : name.includes("10") ? "10KVA" : name.includes("3") ? "3KL" : name.includes("2") ? "2KVA" : "1KVA";
+
+  return (
+    <div className="relative flex h-full w-full items-center justify-center">
+      <div className="h-32 w-24 rounded-2xl bg-zinc-900 p-3 shadow-xl ring-4 ring-zinc-200">
+        <div className="mx-auto h-4 w-12 rounded bg-emerald-400" />
+        <div className="mx-auto mt-4 grid w-14 grid-cols-2 gap-2">
+          <span className="h-3 rounded-full bg-zinc-600" />
+          <span className="h-3 rounded-full bg-zinc-600" />
+          <span className="h-3 rounded-full bg-zinc-600" />
+          <span className="h-3 rounded-full bg-emerald-500" />
+        </div>
+        <div className="mx-auto mt-4 h-9 w-14 rounded-xl bg-zinc-800 ring-1 ring-white/10" />
+        <p className="mt-3 text-center text-[10px] font-black text-white">{label}</p>
+      </div>
+    </div>
+  );
+}
+
+function ProductVisual({ type, name }) {
+  return <ProductArt type={type} name={name} />;
+}
+
+function ProductDetailsModal({ product, lang, onClose }) {
+  const t = translations[lang];
+  if (!product) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+      <div className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-[2rem] bg-white shadow-2xl">
+        <button
+          onClick={onClose}
+          className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl font-black text-zinc-600 shadow-sm ring-1 ring-zinc-200 hover:bg-zinc-50"
+          aria-label="Close product details"
+        >
+          ×
+        </button>
+
+        <div className="grid flex-1 gap-0 overflow-y-auto md:grid-cols-2">
+          <div className="bg-gradient-to-br from-emerald-50 to-white p-6">
+            <div className="aspect-square w-full overflow-hidden rounded-3xl border border-emerald-100 bg-white">
+              <ProductVisual type={product.imageType} name={product.name} />
+            </div>
+          </div>
+
+          <div className="p-6 md:p-8">
+            <div className="mb-3 flex flex-wrap gap-2">
+              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-black text-emerald-700">{stockLabel(product, lang)}</span>
+              <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-black text-zinc-600">{t.model}: {product.model}</span>
+              <span className="rounded-full bg-emerald-600 px-3 py-1 text-xs font-black text-white">{product.tag}</span>
+            </div>
+
+            <h2 className="text-3xl font-black leading-tight tracking-tight">{product.name}</h2>
+            <p className="mt-4 text-sm leading-7 text-zinc-600">{productDescription(product, lang)}</p>
+
+            <div className="mt-5 rounded-2xl border border-emerald-100 bg-white p-5">
+              <p className="mb-3 text-sm font-black text-zinc-900">{t.productBenefits}</p>
+              <ul className="space-y-2 text-sm text-zinc-600">
+                {productBenefits(product, lang).map((benefit) => (
+                  <li key={benefit} className="flex gap-2">
+                    <span className="font-black text-emerald-600">✓</span>
+                    <span>{benefit}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="mt-6 rounded-2xl bg-emerald-50 p-5 ring-1 ring-emerald-100">
+              <p className="text-sm font-bold text-zinc-500">{t.price}</p>
+              <div className="mt-1 flex items-end gap-3">
+                <p className="text-4xl font-black text-emerald-700">{formatPrice(product.price, lang)}</p>
+                {product.oldPrice && <p className="pb-1 text-lg font-bold text-zinc-400 line-through">${product.oldPrice}</p>}
+              </div>
+            </div>
+
+            <div className="mt-6 space-y-3 text-sm text-zinc-700">
+              <div className="flex justify-between rounded-xl border border-zinc-100 p-3">
+                <span className="font-bold">{t.product}</span>
+                <span>{product.name}</span>
+              </div>
+              <div className="flex justify-between rounded-xl border border-zinc-100 p-3">
+                <span className="font-bold">{t.model}</span>
+                <span>{product.model}</span>
+              </div>
+              <div className="flex justify-between rounded-xl border border-zinc-100 p-3">
+                <span className="font-bold">{t.category}</span>
+                <span>{categoryLabel(product.category, lang)}</span>
+              </div>
+              <div className="flex justify-between rounded-xl border border-zinc-100 p-3">
+                <span className="font-bold">{t.stock}</span>
+                <span>{stockLabel(product, lang)}</span>
+              </div>
+            </div>
+
+            <div className="sticky bottom-0 mt-7 grid gap-3 border-t border-zinc-100 bg-white pt-4 sm:grid-cols-2">
+              <Button variant="outline" onClick={onClose}>{t.back}</Button>
+              <TelegramBuyButton product={product} lang={lang} className="w-full">{t.buy}</TelegramBuyButton>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function runTests() {
+  console.assert(formatPrice(145) === "$145", "formatPrice should show whole dollar price");
+  console.assert(formatPrice(0) === "Ask Price", "formatPrice should show Ask Price for custom price");
+  console.assert(formatPrice(0, "kh") === "សួរតម្លៃ", "formatPrice should support Khmer Ask Price");
+  console.assert(filterProducts(products, "UPS", "").length === 5, "UPS category should show 5 products");
+  console.assert(filterProducts(products, "Battery", "100ah").length === 1, "Search should find 100Ah battery");
+  console.assert(filterProducts(products, "All", "3c3kl")[0]?.name === "Online UPS 3KVA Long Backup", "Search should find product by model");
+  console.assert(products.every((product) => product.imageType), "Every product should have a product visual type");
+  console.assert(products.every((product) => Array.isArray(product.benefits) && product.benefits.length > 0), "Every product should have benefits for the details popup");
+  console.assert(products.every((product) => product.descriptionKh && product.benefitsKh), "Every product should have Khmer content");
+  console.assert(categories.every((category) => category.name && category.icon), "Every category should have a name and icon");
+  console.assert(createTelegramOrderUrl(products[0]).includes("https://t.me/rosaliedl?text="), "Telegram order link should point to seller username");
+  console.assert(decodeURIComponent(createTelegramOrderUrl(products[0])).includes("ផលិតផល / Product: Online UPS 1KVA"), "Telegram order message should include product name with Khmer first");
+  console.assert(decodeURIComponent(createTelegramOrderUrl(products[0])).startsWith("https://t.me/rosaliedl?text=ការបញ្ជាទិញ / Order Request") === false, "Decoded full URL should not be used as raw message");
+  console.assert(decodeURIComponent(createTelegramOrderUrl(products[0]).split("text=")[1]).startsWith("ការបញ្ជាទិញ / Order Request"), "Telegram order message should show Khmer before English");
+  console.assert(typeof ProductDetailsModal === "function", "Product details modal should exist before Telegram order");
+  console.assert(translations.kh.language === "English", "Default Khmer mode should offer English switch label");
+  console.assert(categoryKh.Battery === "អាគុយ", "Khmer Battery category should use អាគុយ");
+}
+
+runTests();
+
+export default function PhnomPenhUPSPowerSupply() {
+  const [category, setCategory] = useState("All");
+  const [query, setQuery] = useState("");
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [lang, setLang] = useState("kh");
+  const t = translations[lang];
+
+  const filteredProducts = useMemo(() => filterProducts(products, category, query), [category, query]);
+  const featuredProduct = products.find((product) => product.name === "Online UPS 10KVA") || products[0];
+
+  return (
+    <main
+      className="min-h-screen bg-[#eef6ef] text-zinc-900"
+      style={{ fontFamily: lang === "kh" ? "'Kantumruy Pro', 'Kantumruy', 'Noto Sans Khmer', 'Khmer OS Battambang', Arial, sans-serif" : "Inter, Arial, sans-serif" }}
+    >
+      <header className="sticky top-0 z-40 border-b border-emerald-900/10 bg-white/90 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-600 text-lg font-black text-white shadow-sm">PP</div>
+            <div>
+              <p className="text-lg font-black tracking-tight">PHNOM PENH UPS</p>
+              <p className="-mt-1 text-xs font-semibold text-emerald-700">{t.storeSub}</p>
+            </div>
+          </div>
+
+          <button
+            onClick={() => setLang(lang === "en" ? "kh" : "en")}
+            className="rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-bold text-emerald-700 hover:bg-emerald-50"
+          >
+            {t.language}
+          </button>
+        </div>
+      </header>
+
+      <section className="mx-auto grid max-w-7xl gap-8 px-5 py-10 lg:grid-cols-[1fr_420px] lg:items-center">
+        <div className="rounded-[2rem] bg-white p-8 shadow-sm ring-1 ring-emerald-900/10 md:p-12">
+          <div className="mb-5 inline-flex rounded-full bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 ring-1 ring-emerald-100">{t.heroBadge}</div>
+          <h1 className="max-w-3xl text-4xl font-black leading-tight tracking-tight md:text-6xl">{t.heroTitle}</h1>
+          <p className="mt-5 max-w-2xl text-base leading-7 text-zinc-600 md:text-lg">{t.heroText}</p>
+
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Button onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}>{t.shopProducts}</Button>
+          </div>
+
+          <div className="mt-8 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-2xl bg-emerald-50 p-4">
+              <p className="text-2xl font-black text-emerald-700">8+</p>
+              <p className="text-sm font-semibold text-zinc-600">{t.products}</p>
+            </div>
+            <div className="rounded-2xl bg-emerald-50 p-4">
+              <p className="text-2xl font-black text-emerald-700">{t.ready}</p>
+              <p className="text-sm font-semibold text-zinc-600">{t.stockAvailable}</p>
+            </div>
+            <div className="rounded-2xl bg-emerald-50 p-4">
+              <p className="text-2xl font-black text-emerald-700">{t.local}</p>
+              <p className="text-sm font-semibold text-zinc-600">{t.supportService}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-[2rem] bg-gradient-to-br from-emerald-600 to-emerald-800 p-6 text-white shadow-lg">
+          <div className="rounded-[1.5rem] bg-white/10 p-6 ring-1 ring-white/20">
+            <div className="mb-5 flex h-52 items-center justify-center rounded-3xl bg-white shadow-sm">
+              <ProductVisual type={featuredProduct.imageType} name={featuredProduct.name} />
+            </div>
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-emerald-100">{t.featured}</p>
+            <h2 className="mt-2 text-3xl font-black">{featuredProduct.name}</h2>
+            <p className="mt-3 text-sm leading-6 text-emerald-50">{t.featuredText}</p>
+            <div className="mt-5 flex items-center justify-between rounded-2xl bg-white p-4 text-zinc-900">
+              <div>
+                <p className="text-xs font-bold text-zinc-500">{t.specialPrice}</p>
+                <p className="text-3xl font-black text-emerald-700">{formatPrice(featuredProduct.price, lang)}</p>
+              </div>
+              <Button onClick={() => setSelectedProduct(featuredProduct)}>{t.buy}</Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 pb-8">
+        <div className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-emerald-900/10">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div className="relative flex-1">
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400">⌕</span>
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t.search}
+                className="h-12 w-full rounded-2xl border border-emerald-100 bg-emerald-50/40 px-11 text-sm outline-none focus:border-emerald-500 focus:bg-white"
+              />
+            </div>
+
+            <div className="flex gap-2 overflow-x-auto pb-1 md:pb-0">
+              {categories.map((item) => (
+                <button
+                  key={item.name}
+                  onClick={() => setCategory(item.name)}
+                  className={`grid h-20 w-20 shrink-0 place-items-center rounded-2xl text-center text-xs font-black transition sm:h-24 sm:w-24 ${
+                    category === item.name ? "bg-emerald-600 text-white shadow-sm" : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                  }`}
+                >
+                  <span className="text-2xl leading-none">{item.icon}</span>
+                  <span className="leading-tight">{categoryLabel(item.name, lang)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="products" className="mx-auto max-w-7xl px-5 pb-20">
+        <div className="mb-6 flex items-end justify-between">
+          <div>
+            <h2 className="text-3xl font-black tracking-tight">{t.shopTitle}</h2>
+            <p className="mt-1 text-sm text-zinc-600">{t.shopSubtitle}</p>
+          </div>
+          <p className="hidden rounded-full bg-white px-4 py-2 text-sm font-bold text-emerald-700 shadow-sm ring-1 ring-emerald-100 sm:block">
+            {filteredProducts.length} {t.items}
+          </p>
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {filteredProducts.map((product) => (
+            <article key={product.name} className="group overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-emerald-900/10 transition hover:-translate-y-1 hover:shadow-xl">
+              <div className="relative bg-gradient-to-br from-emerald-50 to-white p-5">
+                <div className="absolute left-4 top-4 z-10 rounded-full bg-emerald-600 px-3 py-1 text-xs font-black text-white">{product.tag}</div>
+                <div className="aspect-square w-full overflow-hidden rounded-3xl border border-emerald-100 bg-white transition group-hover:scale-[1.03]">
+                  <ProductVisual type={product.imageType} name={product.name} />
+                </div>
+              </div>
+
+              <div className="p-5">
+                <h3 className="line-clamp-2 min-h-[56px] text-lg font-black leading-7">{product.name}</h3>
+                <p className="mt-2 line-clamp-2 min-h-[44px] text-sm leading-6 text-zinc-600">{productDescription(product, lang)}</p>
+
+                <div className="mt-5 flex items-end justify-between gap-3">
+                  <div>
+                    {product.oldPrice && <p className="text-sm font-bold text-zinc-400 line-through">${product.oldPrice}</p>}
+                    <p className="text-3xl font-black text-emerald-700">{formatPrice(product.price, lang)}</p>
+                  </div>
+                  <Button onClick={() => setSelectedProduct(product)} className="rounded-2xl px-4 py-3">{t.buy}</Button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {filteredProducts.length === 0 && (
+          <div className="rounded-3xl bg-white p-10 text-center text-zinc-500 shadow-sm ring-1 ring-emerald-900/10">{t.noProduct}</div>
+        )}
+      </section>
+
+      <ProductDetailsModal product={selectedProduct} lang={lang} onClose={() => setSelectedProduct(null)} />
+    </main>
+  );
+}
